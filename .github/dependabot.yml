@@ -1,4 +1,7 @@
 version: 2
+# Transitive deps Dependabot cannot lift itself are pinned via `overrides` in
+# pnpm-workspace.yaml (see CLAUDE.md). GitHub Actions are handled by
+# .github/workflows/update-actions.yml.
 updates:
   - package-ecosystem: "npm"
     directory: "/"

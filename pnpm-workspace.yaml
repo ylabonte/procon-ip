@@ -1,2 +1,13 @@
 allowBuilds:
   esbuild: true
+
+# Security overrides for transitive dependencies Dependabot cannot lift on its
+# own (the parent pins an older major). Drop an entry once its parent's range
+# admits the patched version.
+overrides:
+  # typedoc 0.28.x depends on minimatch ^10; fixes for the globparts DoS and
+  # escape() advisories only exist in 11.x.
+  'typedoc>minimatch': ^11.0.19
+  # vite 8 only uses esbuild as an optional peer; pnpm's auto-installed peer
+  # stuck on 0.27.x (Windows dev-server file-read advisory, fixed in 0.28.1).
+  'vite>esbuild': ^0.28.2
