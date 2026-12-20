@@ -10,7 +10,7 @@ The pool controller exposes a small, undocumented HTTP surface (`/GetState.csv`,
 
 ## Common commands
 
-Package manager is **pnpm 9** — pinned via `packageManager` in `package.json`. The lockfile is `pnpm-lock.yaml`.
+Package manager is **pnpm 11** — pinned via `packageManager` in `package.json`. The lockfile is `pnpm-lock.yaml`; pnpm settings (`allowBuilds`, `overrides`) live in `pnpm-workspace.yaml`.
 
 ```bash
 pnpm install            # install
@@ -94,9 +94,11 @@ Every change ships with a **changeset** (`pnpm changeset` to add one) describing
 - `docs.yml` — on push to `master` and on release: builds TypeDoc with strict validation, uploads as Pages artifact, deploys to GitHub Pages from Actions (Pages source = "GitHub Actions").
 - `release.yml` — on push to `master`, runs inside the **`release` GitHub environment** (deployment-branch policy restricts to `master`). Uses `changesets/action@v1` to either open a "Version Packages" PR or publish via `npm publish --provenance --access public`. **Publishes via npm Trusted Publishing (OIDC)**: `permissions: id-token: write` + `NPM_CONFIG_PROVENANCE: "true"`. No long-lived `NPM_TOKEN`.
 - `codeql.yml` — JS/TS CodeQL on master + weekly schedule.
-- `automerge.yml` — auto-approves and auto-merges Dependabot PRs on master.
+- `update-actions.yml` — weekly GitHub Actions bumps via github-actions-updater. Dependabot PRs are reviewed and merged manually (auto-merge was removed on purpose).
 
-Dependabot (`.github/dependabot.yml`) groups npm updates into `production` and `dev-dependencies` (daily), and bumps GitHub Actions weekly.
+Dependabot (`.github/dependabot.yml`) groups npm updates into `production` and `dev-dependencies` (daily). GitHub Actions are bumped weekly by `update-actions.yml` (github-actions-updater), not by Dependabot.
+
+**Dependabot security updates cannot lift transitive or auto-installed peer dependencies** whose parent pins an older range (they fail with `security_update_not_possible`). `vite` is therefore an explicit devDependency (it is only a peer of vitest), and the remaining cases are pinned via `overrides` in `pnpm-workspace.yaml`. Run `pnpm audit` after dependency changes; drop an override once its parent's range admits the patched version.
 
 `.nvmrc` is **gitignored** (developer-local convenience). Node floor is `>=22.0.0` per `engines`.
 

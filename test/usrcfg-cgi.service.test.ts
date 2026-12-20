@@ -56,7 +56,7 @@ describe('UsrcfgCgiService', () => {
     // First call: POST to /usrcfg.cgi with the right body.
     expect(spy.mock.calls.length).toBeGreaterThanOrEqual(1);
     const [url, init] = spy.mock.calls[0]!;
-    expect(String(url as string | URL)).toContain('/usrcfg.cgi');
+    expect(String(url)).toContain('/usrcfg.cgi');
     expect(init?.method).toBe('POST');
     const body = init?.body as string;
     // The controller needs a LITERAL comma in ENA; a percent-encoded "%2C"

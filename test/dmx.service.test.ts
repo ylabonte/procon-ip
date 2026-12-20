@@ -27,7 +27,7 @@ describe('DmxService', () => {
     const call = spy.mock.calls[0];
     if (!call) throw new Error('fetch was not called');
     const [url, init] = call;
-    expect(String(url as string | URL)).toContain('/usrcfg.cgi');
+    expect(String(url)).toContain('/usrcfg.cgi');
     const body = init?.body as string;
     expect(body).toContain('TYPE=0');
     expect(body).toContain('LEN=16');
